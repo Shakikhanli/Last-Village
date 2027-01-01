@@ -84,11 +84,8 @@ body{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit
   #infoText b{font-size:23px}
 }
 #bar #hire,#bar #hire2,#bar #hire3{position:relative}
-.cd{position:absolute;left:12px;top:50%;width:36px;height:36px;margin-top:-18px;border-radius:50%;font:normal 17px/36px Georgia,serif;text-align:center;color:#fff;pointer-events:none;text-shadow:0 0 3px #000}
-.cd[hidden]{display:none}
 #bar button[data-cool="1"]:disabled{opacity:1}
 #bar button[data-cool="1"] canvas{opacity:.3}
-@media (max-height:520px){.cd{left:5px;width:28px;height:28px;margin-top:-14px;line-height:28px;font-size:14px}}
 #deck{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#140b10d9;border-top:2px solid #b98a52;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #units-row{display:flex;gap:8px;overflow-x:auto;min-width:0}
 #orders{display:flex;gap:6px;flex:none}
@@ -98,8 +95,6 @@ body{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit
 #deck .card:disabled canvas{filter:grayscale(1);opacity:.5}
 #deck .card[data-cool="1"] canvas{filter:none;opacity:1}
 .cost{position:absolute;right:0;bottom:0;background:#140b10e6;color:#ffd46a;font-size:15px;padding:1px 5px}
-.cd{position:absolute;left:0;right:0;bottom:0;background:#000b;font:normal 20px Georgia,serif;font-style:normal;pointer-events:none}
-.cd[hidden]{display:none}
 #deck .card::after{content:attr(data-left);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;text-shadow:0 0 4px #000;pointer-events:none}
 #deck .order[aria-pressed="true"]{background:#8d2f26;border-color:#ffe2a0;box-shadow:0 0 12px #ffc86a}
 #arrows{flex-direction:column;margin-left:8px}
@@ -151,7 +146,7 @@ body{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit
 #introNav{display:flex;gap:10px;z-index:1}
 #introNav button{width:auto;min-width:96px;font-size:22px;padding:5px 18px}
 #prev:disabled{opacity:.35;cursor:default}
-#deck .card i.cd{display:block;position:absolute;top:0;left:0;width:100%;height:100%;z-index:1;background:#141414c7;-webkit-backdrop-filter:grayscale(1);backdrop-filter:grayscale(1)}
+#deck .card i.cd{display:block;position:absolute;inset:0;margin:0;border-radius:0;pointer-events:none;z-index:1;background:#141414c7;-webkit-backdrop-filter:grayscale(1);backdrop-filter:grayscale(1)}
 #deck .card i.cd[hidden]{display:none}
 #deck .card .cost{z-index:0}
 </style>
@@ -1722,6 +1717,16 @@ function drawBattle(t){
     }
     else drawZombie(o);
   });
+  // health bars above every living unit: green for ours, red for zombies
+  for(const o of [...zombies, ...peasants].sort((a, b) => a.lane - b.lane)){
+    if(o.state === 'die') continue;
+    const ours = !!o.st, k = u * depthScale(o.lane);
+    const head = ours ? (o.type === 'sword' ? 162 * .66 : o.type === 'archer' ? 150 * .68 : 154 * .65) : 156 * o.size * .74;
+    const max = ours ? o.st.health : STATS[o.type].health, left = Math.max(0, Math.min(1, o.hp / max));
+    const w = Math.max(20, 36 * k), h = Math.max(3, 5 * k), x = o.x - w / 2, y = laneY(o.lane) - head * k - h;
+    box(x - 1, y - 1, w + 2, h + 2, '#140b10cc');
+    box(x, y, w * left, h, ours ? '#5fd14a' : '#e0463a');
+  }
   drawArrows();
   for(const b of stones) if(b.arrow){
     const d = Math.sign(b.x - b.x0) || 1; line([[b.x - d * 24 * u, b.y], [b.x, b.y]], '#2e1d10', 2);
