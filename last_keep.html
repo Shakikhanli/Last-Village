@@ -89,6 +89,52 @@ body{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit
 #bar button[data-cool="1"]:disabled{opacity:1}
 #bar button[data-cool="1"] canvas{opacity:.3}
 @media (max-height:520px){.cd{left:5px;width:28px;height:28px;margin-top:-14px;line-height:28px;font-size:14px}}
+#deck{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#140b10d9;border-top:2px solid #b98a52;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#units-row{display:flex;gap:8px;overflow-x:auto;min-width:0}
+#orders{display:flex;gap:6px;flex:none}
+#deck button{position:relative;flex:none;width:64px;height:64px;padding:0;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:20px;line-height:1}
+#deck button:disabled{cursor:default}
+#deck .card canvas{position:static;width:58px;height:58px}
+#deck .card:disabled canvas{filter:grayscale(1);opacity:.5}
+#deck .card[data-cool="1"] canvas{filter:none;opacity:1}
+.cost{position:absolute;right:0;bottom:0;background:#140b10e6;color:#ffd46a;font-size:15px;padding:1px 5px}
+.cd{position:absolute;left:0;right:0;bottom:0;background:#000b;font:normal 20px Georgia,serif;font-style:normal;pointer-events:none}
+.cd[hidden]{display:none}
+#deck .card::after{content:attr(data-left);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;text-shadow:0 0 4px #000;pointer-events:none}
+#deck .order[aria-pressed="true"]{background:#8d2f26;border-color:#ffe2a0;box-shadow:0 0 12px #ffc86a}
+#arrows{flex-direction:column;margin-left:8px}
+#arrows span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;text-shadow:0 0 4px #000}
+#arrows:disabled{opacity:.5}
+@media (max-height:520px){
+  #deck{padding-top:5px;padding-bottom:max(5px,env(safe-area-inset-bottom))}
+  #deck button{width:52px;height:52px;min-height:0}
+  #deck .card canvas{width:48px;height:48px}
+  #deck .order svg{width:24px;height:24px}
+  .cost{font-size:12px;padding:0 3px}
+}
+#bar #lab,#bar #speed{width:auto;min-width:44px;padding:4px 8px;font-size:18px;line-height:1}
+#research{position:absolute;inset:0;z-index:6;background:#000a;display:flex;align-items:center;justify-content:center}
+#research[hidden]{display:none}
+#sheet{background:#2a1716;border:3px solid #b98a52;padding:10px 18px;max-width:94vw;max-height:94vh;overflow:auto;font-size:18px}
+#tree{display:grid;grid-template-columns:repeat(2,auto);gap:6px 28px;margin:8px 0}
+.row{display:flex;align-items:center}
+.row span{width:88px;text-align:left}
+.row i{width:22px;height:3px;background:#6b5040}
+.row i.on{background:#ffd46a}
+.row i.none{background:none}
+#sheet .node{position:relative;width:54px;height:54px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:#3b2a22;border-color:#8a7458;margin:4px 0}
+#sheet .node small{position:absolute;bottom:-6px;right:-6px;font-size:13px;background:#140b10;color:#ffd46a;padding:0 4px;border-radius:8px}
+#sheet .node.can{border-color:#9fe07a;box-shadow:0 0 8px #9fe07a}
+#sheet .node.got{background:#7a5a20;border-color:#ffd46a}
+#sheet .node.locked{opacity:.4}
+#sheet .node.sel{background:#8d2f26;border-color:#fff}
+#about{min-height:44px;max-width:460px;margin:0 auto 6px}
+#buy,#labClose{font-size:19px;width:auto;padding:4px 22px}
+#buy[hidden]{display:none}
+#buy:disabled{opacity:.45}
+@media (max-width:640px){#tree{grid-template-columns:auto}}
+@media (max-height:520px){#sheet{font-size:14px;padding:6px 14px}#tree{gap:2px 24px;margin:4px 0}#sheet .node{width:40px;height:40px;min-height:0}#sheet .node svg{width:22px;height:22px}#about{min-height:34px}#buy,#labClose{font-size:15px}}
+#deck .card[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -105,14 +151,15 @@ body{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit
 </div>
 <div class="screen" id="stage" hidden>
   <div id="cleared" hidden><h2 id="clearedText">Wave 1 cleared</h2><button id="retry">Retry</button> <button id="back">Back to map</button></div>
-  <div id="bar"><div id="left"><span id="wave">Wave 1</span><button id="hire" title="Peasant spearman" aria-label="Send a peasant spearman"><canvas id="icon" width="56" height="64"></canvas><i class="cd" id="cd1" hidden></i><span>10</span></button><button id="hire3" title="Slinger" aria-label="Send a slinger"><canvas id="icon3" width="56" height="64"></canvas><i class="cd" id="cd3" hidden></i><span>15</span></button><button id="hire2" title="Swordsman" aria-label="Send a swordsman"><canvas id="icon2" width="56" height="64"></canvas><i class="cd" id="cd2" hidden></i><span>30</span></button><button id="attack" class="order" aria-label="Attack" title="Attack" aria-pressed="false"><svg viewBox="0 0 32 32" width="30" height="30"><path d="M26 3 29 6 13 24 8 19Z" fill="#dfe4e8"/><path d="M5 17l10 10M10 22l-6 6" stroke="#d8a85c" stroke-width="3.5" stroke-linecap="round"/></svg></button><button id="defend" class="order" aria-label="Defend" title="Defend" aria-pressed="true"><svg viewBox="0 0 32 32" width="30" height="30"><path d="M5 5h22v10c0 8-6 12-11 14C11 27 5 23 5 15Z" fill="#8d2f26" stroke="#d8a85c" stroke-width="2.5"/><path d="M16 8v17M9 13h14" stroke="#d8a85c" stroke-width="3"/></svg></button><button id="arrows" class="order" aria-label="Arrow shower" title="Arrow shower"><svg viewBox="0 0 32 32" width="30" height="30"><path d="M8 4v20M16 8v20M24 4v20" stroke="#e8d2a6" stroke-width="2.5"/><path d="M8 29l-4-7h8ZM16 32l-4-6h8ZM24 29l-4-7h8Z" fill="#dfe4e8"/></svg><span id="arrowWait"></span></button><span id="gold">Gold 45</span><span id="units">Units 0/10</span><span><span id="hpName">Camp</span> <meter id="camp" min="0" max="150" low="50" high="100" optimum="150" value="150"></meter></span><span id="count">Zombies left 25</span></div><div><button id="mute">Sound on</button> <button id="leave" onclick="show(mode === 'endless' ? 'menu' : 'map')">Map</button></div></div>
+  <div id="research" hidden><div id="sheet" role="dialog" aria-modal="true"><div id="purse"></div><div id="tree"></div><div id="about"></div><button id="buy" hidden>Research</button> <button id="labClose">Resume</button></div></div>
+  <div id="deck"><div id="units-row"><button id="hire" class="card" title="Villager" aria-label="Villager, 10 gold"><canvas id="icon" width="56" height="56"></canvas><span class="cost">10</span><i class="cd" id="cd1" hidden></i></button><button id="hire3" class="card" title="Slinger" aria-label="Slinger, 15 gold"><canvas id="icon3" width="56" height="56"></canvas><span class="cost">15</span><i class="cd" id="cd3" hidden></i></button><button id="hire2" class="card" title="Swordsman" aria-label="Swordsman, 30 gold"><canvas id="icon2" width="56" height="56"></canvas><span class="cost">30</span><i class="cd" id="cd2" hidden></i></button><button id="hire4" class="card" title="Archer" aria-label="Archer, 25 gold" hidden><canvas id="icon4" width="56" height="56"></canvas><span class="cost">25</span><i class="cd" id="cd4" hidden></i></button></div><div id="orders"><button id="attack" class="order" aria-label="Attack" title="Attack" aria-pressed="false"><svg viewBox="0 0 32 32" width="30" height="30"><path d="M26 3 29 6 13 24 8 19Z" fill="#dfe4e8"/><path d="M5 17l10 10M10 22l-6 6" stroke="#d8a85c" stroke-width="3.5" stroke-linecap="round"/></svg></button><button id="defend" class="order" aria-label="Defend" title="Defend" aria-pressed="true"><svg viewBox="0 0 32 32" width="30" height="30"><path d="M5 5h22v10c0 8-6 12-11 14C11 27 5 23 5 15Z" fill="#8d2f26" stroke="#d8a85c" stroke-width="2.5"/><path d="M16 8v17M9 13h14" stroke="#d8a85c" stroke-width="3"/></svg></button><button id="arrows" class="order" aria-label="Arrow shower" title="Arrow shower"><svg viewBox="0 0 32 32" width="30" height="30"><path d="M8 4v20M16 8v20M24 4v20" stroke="#e8d2a6" stroke-width="2.5"/><path d="M8 29l-4-7h8ZM16 32l-4-6h8ZM24 29l-4-7h8Z" fill="#dfe4e8"/></svg><span id="arrowWait"></span></button></div></div>
+  <div id="bar"><div id="left"><span id="wave">Wave 1</span><button id="lab" aria-label="Research" title="Research"><svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M8 5h17a3 3 0 0 1 0 6h-2v16H7a3 3 0 0 1-3-3h15V8a3 3 0 0 1 4-3M11 12h6M11 18h6"/></svg></button><button id="speed" title="Game speed">1×</button><span id="gold">Gold 45</span><span id="units">Units 0/10</span><span><span id="hpName">Camp</span> <meter id="camp" min="0" max="150" low="50" high="100" optimum="150" value="150"></meter></span><span id="count">Zombies left 25</span></div><div><button id="mute">Sound on</button> <button id="leave" onclick="show(mode === 'endless' ? 'menu' : 'map')">Map</button></div></div>
 </div>
 <div class="screen dim" id="map" hidden>
   <h2 id="mapTitle">The Kingdom</h2>
   <svg id="mapArt" viewBox="0 0 1000 640" role="img" aria-label="Campaign map"></svg>
   <div id="info" hidden><div id="box" role="dialog" aria-modal="true"><div id="infoText"></div><button id="go" hidden>Attack</button> <button id="close">Back</button></div></div>
-  <div id="tech" hidden></div>
-  <div id="mapButtons"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomReset">Fit</button><button id="techBtn">Technology</button><button id="reset">Reset campaign</button><button onclick="show('menu')">Menu</button></div>
+  <div id="mapButtons"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomReset">Fit</button><button id="reset">Reset campaign</button><button onclick="show('menu')">Menu</button></div>
 </div>
 <div class="screen dim" id="bye" hidden>
   <h2>Thanks for playing</h2>
@@ -124,16 +171,17 @@ body{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit
 // level 1 stats; one speed point = 6 pixels per second
 const STATS = {
   zombie:  { attack: 5,  defence: 0, health: 15, speed: 7.5,  period: 1.1 },
-  slinger: { attack: 4,  defence: 0, health: 5,  speed: 14, period: 2.2, cost: 15, range: 260 },
-  peasant: { attack: 4, defence: 0, health: 15, speed: 15, period: 1.3, cost: 10, reach: 38 },
-  sword:   { attack: 8,  defence: 1, health: 20, speed: 12, period: 1.4, cost: 30, reach: 32, block: .25 },
+  slinger: { attack: 4,  defence: 0, health: 5,  speed: 14, period: 2.2, cost: 15, load: 7, range: 260, missEvery: 4 },
+  archer:  { attack: 5,  defence: 0, health: 6,  speed: 13, period: 2.0, load: 9, cost: 25, range: 380, missEvery: 6 },
+  peasant: { attack: 4, defence: 0, health: 15, speed: 15, period: 1.3, load: 4, cost: 10, reach: 38 },
+  sword:   { attack: 8,  defence: 1, health: 20, speed: 12, period: 1.4, cost: 30, load: 12, reach: 32, block: .25 },
   runner:  { attack: 4,  defence: 0, health: 10, speed: 18, period: .8 }
 };
-const LIMIT = 10, START_GOLD = 45, KILL_GOLD = 2, INCOME = 1, COOLDOWN = 5, IMPACT = .6, BODY = 4, BONUS = 30;
+const LIMIT = 10, START_GOLD = 45, KILL_GOLD = 2, INCOME = 1, IMPACT = .6, BODY = 4, BONUS = 30;
 const WAVES = [{ total: 25, every: 5 }, { total: 30, every: 3.5 }];
 let wave = 1, TOTAL = 25;
 let gold = START_GOLD, blood = [], spawned = 0, kills = 0, frameDt = 1;
-let defending = true, playing = false, zombies = [], peasants = [], cool = 0, spawnIn = 0, last = 0;
+let defending = true, playing = false, zombies = [], peasants = [], cools = { peasant: 0, slinger: 0, sword: 0, archer: 0 }, spawnIn = 0, last = 0;
 // ---------- sound, all synthesised ----------
 let ac, master, amb, noiseBuf, muted = false, beat = 0, cheered = false;
 const last_ = {};
@@ -351,44 +399,70 @@ function scenery(i){
     `<path d="M${x-8} ${y-10}v-12a8 8 0 0 1 16 0v12z" fill="#4a2f1c"/><path d="M${x} ${y-96}v-14l16 5-16 4" fill="#b3352b" stroke="#b3352b"/>`;
   return out;
 }
-// [id, branch, name, effect, crowns, needs]
-const TECH = [
-  ['spear','Villagers','Spears','attack 5, longer reach',3], ['armor','Villagers','Leather armor','defence +1',5,'spear'],
-  ['sling','Slingers','Long slings','30% more range',3], ['aim','Slingers','Practice','misses 1 in 8',5,'sling'],
-  ['wall','Castle','Stronger palisade','camp health 225',3], ['volley','Castle','Better arrow shower','ready in 22 seconds',4,'wall']
+// ---------- research: paid with the gold of the current battle ----------
+const ICONS = {"spear": "<path d=\"M7 25L22 10M20 6l8-3-3 8-5 1z\"/>", "armor": "<path d=\"M9 7l7 3 7-3 4 6-4 3v10H9V16l-4-3z\"/>", "sling": "<path d=\"M8 6c2 14 8 18 12 19M24 6c-1 11-3 17-4 19\"/><circle cx=\"19\" cy=\"24\" r=\"4\"/>", "aim": "<circle cx=\"16\" cy=\"16\" r=\"11\"/><circle cx=\"16\" cy=\"16\" r=\"5\"/><path d=\"M16 2v8M16 22v8M2 16h8M22 16h8\"/>", "blade": "<path d=\"M9 23L25 7l1-4-4 1L6 20M6 16l10 10M10 22l-6 6\"/>", "mail": "<circle cx=\"10\" cy=\"11\" r=\"5\"/><circle cx=\"20\" cy=\"11\" r=\"5\"/><circle cx=\"15\" cy=\"20\" r=\"5\"/><circle cx=\"24\" cy=\"20\" r=\"4\"/>", "archer": "<path d=\"M9 3c16 6 16 20 0 26M9 3v26M4 16h24M24 12l4 4-4 4\"/>", "fire": "<path d=\"M16 3c2 8 9 10 9 17a9 9 0 0 1-18 0c0-5 4-6 4-11 4 3 4 5 4 7 3-3 2-8 1-13z\"/>", "walls": "<path d=\"M5 28V8h5v4h4V8h5v4h4V8h5v20zM13 28v-7h6v7\"/>", "quick": "<path d=\"M18 2L7 18h8l-2 12 12-17h-8z\"/>"};
+// [id, row, name, effect, gold, needs]
+const RESEARCH = [
+  ['spear','Villager','Spear','Attack +1 and longer reach',40], ['armor','Villager','Leather armor','Defence +1',60,'spear'],
+  ['sling','Slinger','Long sling','Range +30%',40], ['aim','Slinger','Practice','Misses 1 in 8, not 1 in 4',60,'sling'],
+  ['blade','Swordsman','Sharp sword','Attack +2',60], ['mail','Swordsman','Chain mail','Defence +1',80,'blade'],
+  ['archer','Archer','Recruit archers','Unlocks the archer, the longest range',80], ['fire','Archer','Fire arrows','Attack +2',80,'archer'],
+  ['walls','Castle','Stronger walls','Health 150 to 225, with repairs',60], ['quick','Castle','Quick volleys','Arrow shower every 22 seconds',60]
 ];
-const TECH_SAVE = 'lastKeepTech';
-let tech = [], maxHp = 150, missEvery = 4;
-try{ const t = JSON.parse(localStorage.getItem(TECH_SAVE)); if(Array.isArray(t)) tech = TECH.map(x => x[0]).filter(id => t.includes(id)); }catch(e){}
-function saveTech(){ try{ localStorage.setItem(TECH_SAVE, JSON.stringify(tech)); }catch(e){} }
-const reward = i => 1 + Math.floor(levelOf(i) / 2);
-const crowns = () => owned.filter(i => i !== HOME).reduce((n, i) => n + reward(i), 0)
-  - TECH.filter(t => tech.includes(t[0])).reduce((n, t) => n + t[4], 0);
-function applyTech(campaign){
-  const has = id => campaign && tech.includes(id);
-  Object.assign(STATS.peasant, { attack: has('spear') ? 5 : 4, reach: has('spear') ? 46 : 38, defence: has('armor') ? 1 : 0 });
-  STATS.slinger.range = has('sling') ? 338 : 260; missEvery = has('aim') ? 8 : 4;
-  maxHp = has('wall') ? 225 : 150; ARROWS.every = has('volley') ? 22 : 30;
-  const meter = document.getElementById('camp'); meter.max = maxHp; meter.low = maxHp / 3; meter.high = meter.optimum = maxHp * .66;
+const done = new Set();
+let paused = false, chosen = null, maxHp = 150, speed = 1;
+function unitStats(type){
+  const st = { ...STATS[type] };
+  if(type === 'peasant'){ if(done.has('spear')){ st.attack++; st.reach += 8; } if(done.has('armor')) st.defence++; }
+  if(type === 'slinger'){ if(done.has('sling')) st.range *= 1.3; if(done.has('aim')) st.missEvery = 8; }
+  if(type === 'sword'){ if(done.has('blade')) st.attack += 2; if(done.has('mail')) st.defence++; }
+  if(type === 'archer' && done.has('fire')) st.attack += 2;
+  return st;
 }
-function techView(open){
-  const panel = document.getElementById('tech');
-  panel.hidden = !open;
-  for(const id of ['mapArt','info']) document.getElementById(id).setAttribute('class', open ? 'off' : '');
-  document.getElementById('techBtn').textContent = open ? 'Back to map' : 'Technology (' + crowns() + ' crowns)';
-  if(open) panel.innerHTML = TECH.map(([id, branch, name, effect, cost, needs]) => {
-    const got = tech.includes(id), locked = needs && !tech.includes(needs);
-    const state = got ? 'Researched' : locked ? 'Needs ' + TECH.find(t => t[0] === needs)[2] : cost + ' crowns';
-    return `<button data-t="${id}" class="${got ? 'got' : ''}" ${got || locked || crowns() < cost ? 'disabled' : ''}>${branch}: ${name}<br><small>${effect} · ${state}</small></button>`;
-  }).join('');
+function setMeter(){
+  const meter = document.getElementById('camp'); meter.max = maxHp; meter.low = maxHp / 3; meter.high = meter.optimum = maxHp * .66; meter.value = campHp;
 }
-document.getElementById('tech').addEventListener('click', e => {
-  const b = e.target.closest('[data-t]'); if(!b) return;
-  const t = TECH.find(x => x[0] === b.getAttribute('data-t'));
-  if(!t || tech.includes(t[0]) || (t[5] && !tech.includes(t[5])) || crowns() < t[4]) return;
-  tech.push(t[0]); saveTech(); play('win', .3); techView(true);
+function resetResearch(){
+  done.clear(); paused = false; chosen = null; maxHp = 150; ARROWS.every = 30;
+  document.getElementById('research').hidden = true; document.getElementById('hire4').hidden = true; setMeter();
+}
+const ready = r => !done.has(r[0]) && (!r[5] || done.has(r[5]));
+const svg = id => `<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICONS[id]}</svg>`;
+function drawResearch(){
+  const rows = [...new Set(RESEARCH.map(r => r[1]))];
+  document.getElementById('tree').innerHTML = rows.map(row => `<div class="row"><span>${row}</span>` + RESEARCH.filter(r => r[1] === row).map((r, n) =>
+    (n && r[5] ? `<i class="${done.has(r[5]) ? 'on' : ''}"></i>` : n ? '<i class="none"></i>' : '') +
+    `<button data-r="${r[0]}" aria-label="${r[2]}" class="node ${done.has(r[0]) ? 'got' : ready(r) && gold >= r[4] ? 'can' : ready(r) ? '' : 'locked'}${chosen === r[0] ? ' sel' : ''}">${svg(r[0])}<small>${done.has(r[0]) ? '✓' : r[4]}</small></button>`).join('') + '</div>').join('');
+  const r = RESEARCH.find(x => x[0] === chosen), buy = document.getElementById('buy');
+  document.getElementById('about').textContent = !r ? 'Tap an icon to see what it does.'
+    : `${r[2]}: ${r[3]}. ` + (done.has(r[0]) ? 'Researched.' : !ready(r) ? 'First research ' + RESEARCH.find(x => x[0] === r[5])[2] + '.' : r[4] + ' gold.' + (r[1] === 'Castle' ? '' : ' Applies to units sent from now on.'));
+  buy.hidden = !r || done.has(r[0]) || !ready(r); buy.disabled = !r || gold < r[4];
+  document.getElementById('purse').textContent = 'Gold ' + Math.floor(gold) + ' (battle paused)';
+}
+function openResearch(open){
+  paused = open; document.getElementById('research').hidden = !open;
+  if(open) drawResearch();
+}
+document.getElementById('lab').addEventListener('click', () => { if(!result) openResearch(true); });
+document.getElementById('labClose').addEventListener('click', () => openResearch(false));
+document.getElementById('tree').addEventListener('click', e => {
+  const b = e.target.closest('[data-r]'); if(b){ chosen = b.getAttribute('data-r'); drawResearch(); }
 });
-document.getElementById('techBtn').addEventListener('click', () => techView(document.getElementById('tech').hidden));
+document.getElementById('buy').addEventListener('click', () => {
+  const r = RESEARCH.find(x => x[0] === chosen);
+  if(!r || !ready(r) || gold < r[4]) return;
+  gold -= r[4]; done.add(r[0]); play('win', .3);
+  if(r[0] === 'walls'){ maxHp = 225; campHp += 75; setMeter(); }
+  if(r[0] === 'quick'){ ARROWS.every = 22; arrowWait = Math.min(arrowWait, 22); }
+  if(r[0] === 'archer') document.getElementById('hire4').hidden = false;
+  document.getElementById('gold').textContent = 'Gold ' + Math.floor(gold);
+  drawResearch();
+});
+document.getElementById('speed').addEventListener('click', e => {
+  const steps = [1, 1.25, 1.5, 2];
+  speed = steps[(steps.indexOf(speed) + 1) % steps.length];
+  e.currentTarget.textContent = speed + '×';
+});
 let SCENERY;
 function drawMap(){
   SHAPES = SHAPES || CELLS.map(c => c.flatMap((a, n) => wavy(a, c[(n + 1) % c.length])));
@@ -451,13 +525,13 @@ function startBattle(i){
   wave = region.runners ? 2 : 1; TOTAL = region.total;
   document.getElementById('wave').textContent = REGIONS[i][0];
   document.getElementById('hire2').hidden = false;
-  applyTech(true); show('stage');
+  show('stage');
 }
 function finish(won){
   result = won ? 'won' : 'lost';
   if(won && !owned.includes(target)){ owned.push(target); save(); }
   play(won ? 'win' : 'fall', 1);
-  document.getElementById('clearedText').textContent = won ? REGIONS[target][0] + ' is liberated! +' + reward(target) + ' crowns' : 'Your camp has fallen';
+  document.getElementById('clearedText').textContent = won ? REGIONS[target][0] + ' is liberated!' : 'Your camp has fallen';
   document.getElementById('retry').hidden = won;
   document.getElementById('back').hidden = false;
   document.getElementById('back').textContent = mode === 'endless' ? 'Main menu' : 'Back to map';
@@ -476,7 +550,7 @@ function endlessWave(n){
   document.getElementById('hire2').hidden = false;
 }
 function startEndless(){
-  mode = 'endless'; endlessWave(1); applyTech(false); show('stage');
+  mode = 'endless'; endlessWave(1); show('stage');
   document.getElementById('hpName').textContent = 'Castle';
   document.getElementById('leave').textContent = 'Menu';
 }
@@ -556,14 +630,15 @@ let sure = false;
 document.getElementById('reset').addEventListener('click', e => {
   if(!sure){ sure = true; e.currentTarget.textContent = 'Click again to erase'; return; }
   sure = false; e.currentTarget.textContent = 'Reset campaign';
-  owned = [HOME]; tech = []; saveTech(); picked = null; save(); techView(false); document.getElementById('go').hidden = true;
+  owned = [HOME]; picked = null; save(); document.getElementById('go').hidden = true;
   document.getElementById('infoText').textContent = 'Pick a region next to your land.'; drawMap();
 });
 function show(id){
+  if(id === 'stage') resetResearch(); else { paused = false; document.getElementById('research').hidden = true; }
   playing = id === 'stage';
-  if(playing){ resetArrows(); audioStart(); cheered = false; play('start', 1); peasants = []; order(true); zombies = []; peasants = []; cool = 0; gold = START_GOLD; blood = []; spawned = 0; kills = 0; campHp = maxHp; result = null; rest = null; document.getElementById('cleared').hidden = true; spawnIn = 0; camX = 0; drag = null; }
+  if(playing){ resetArrows(); audioStart(); cheered = false; play('start', 1); peasants = []; order(true); zombies = []; peasants = []; cools = { peasant: 0, slinger: 0, sword: 0, archer: 0 }; gold = START_GOLD; blood = []; spawned = 0; kills = 0; campHp = maxHp; setMeter(); result = null; rest = null; document.getElementById('cleared').hidden = true; spawnIn = 0; camX = 0; drag = null; }
   if(id === 'map'){
-    picked = null; document.getElementById('info').hidden = true; drawMap(); techView(false);
+    picked = null; document.getElementById('info').hidden = true; drawMap();
   }
   for(const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
 }
@@ -643,8 +718,8 @@ function draw(t){
 
 // ---------- battle ----------
 const unit = () => Math.min(W / 900, H / 600);
-const ground = () => H * .9;
-const laneY = i => H * (.62 + i * .07);          // lane 0 is farthest, lane 4 nearest
+const ground = () => H - (H <= 520 ? 72 : 96);   // leaves room for the unit bar
+const laneY = i => ground() - (4 - i) * H * .065;          // lane 0 is farthest, lane 4 nearest
 const depthScale = i => .65 + i * .0875;         // 65% far to 100% near
 const gate = () => 280 * unit();
 const world = () => W * 1.4;        // level 1 battlefield width
@@ -941,7 +1016,38 @@ function drawSwordsman(m, x, y, s){
   part('arm', 870, 370, soft(m, 'arm', -w * .35 + k * .95));
   g.restore();
 }
+function drawArcher(m, x, y, s){
+  const die = m.state === 'die', walk = m.state === 'walk', hit = m.state === 'attack';
+  const q = hit ? m.atk / (m.st || STATS.archer).period : 0, step = m.step || 0, f = flinch(m);
+  const draw = hit && q < IMPACT ? ease(q / IMPACT) : 0;           // string pulled back
+  const green = ['#56683c','#3b4a2a','#7d9055'], skin = ['#b98a6a','#8d5f47','#d9a884'], hose = ['#5a4330','#3a2a1d','#7a5e45'];
+  const sw = walk ? Math.sin(step) : 0;
+  g.save(); g.translate(x, y); g.scale(s * m.face, s);
+  if(die) g.globalAlpha = Math.max(0, Math.min(1, BODY - m.time));
+  dot(0, 3, 22, 5, '#0004');
+  if(die) g.rotate(ease((m.time - .2) / .8) ** 2 * 1.45);
+  g.translate(f * 6, 0);
+  limb(0, -62, -sw * .45 - .18, 31, -sw * .45 - .18, 31, 6.5, hose);
+  limb(0, -62, sw * .45 + .18, 31, sw * .45 + .1, 31, 6.5, hose);
+  for(const a of [-sw * .45 - .18, sw * .45 + .12]) box(-Math.sin(a) * 62 - 10, -62 + Math.cos(a) * 62 - 4, 15, 7, '#35231a');
+  line([[9,-108],[22,-70]], '#5a3a22', 9); for(let i = 0; i < 3; i++) line([[6+i*4,-108],[2+i*5,-122]], '#d8cfc0', 1.5); // quiver
+  poly([[-10,-110],[2,-114],[11,-105],[10,-66],[13,-44],[-13,-42],[-10,-68],[-13,-96]], green[0]);
+  line([[-11,-68],[11,-68]], '#3b2416', 4);
+  dot(-3, -126, 8, 9, skin[0]); dot(-7, -127, 1.2, 1.2, '#1b120c'); line([[-10,-121],[-4,-120]], '#5e3b1f', 3);
+  poly([[-12,-130],[-6,-142],[6,-139],[11,-122],[9,-108],[1,-118],[0,-132]], green[1]);        // hood
+  const bx = hit ? -34 : -18, by = hit ? -104 : -76;
+  const pull = hit ? bx + 8 + draw * 26 : bx + 8;
+  seg(-4, -106, bx, by, 5, 3, green); dot(bx, by, 3.5, 3.5, skin[0]);
+  g.strokeStyle = '#6b4322'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(bx + 8, by - 36); g.quadraticCurveTo(bx - 14, by, bx + 8, by + 36); g.stroke();
+  line([[bx+8, by-36],[pull, by],[bx+8, by+36]], '#e8e0cc', 1);
+  if(hit && q < IMPACT){
+    line([[pull, by],[pull - 40, by]], '#3a281c', 2); poly([[pull-46,by],[pull-38,by-3],[pull-38,by+3]], '#c9d2da');
+    seg(5, -104, pull, by, 5, 3, green); dot(pull, by, 3.5, 3.5, skin[0]);
+  } else seg(5, -104, 4, -72, 5, 3, green);
+  g.restore();
+}
 function drawPeasant(m, x, y, s){
+  if(m.type === 'archer') return drawArcher(m, x, y, s);
   if(m.type === 'slinger') return drawSlinger(m, x, y, s);
   if(m.type === 'sword') return drawSwordsman(m, x, y, s);
   return drawVillager(m, x, y, s);
@@ -1052,28 +1158,30 @@ function drawPeasant(m, x, y, s){
 }
 
 const hireButton = document.getElementById('hire');
-function drawIcon(){ // button picture
-  const icon = document.getElementById('icon').getContext('2d'), main = g; g = icon;
-  if(g.clearRect) g.clearRect(0, 0, 56, 64);
-  drawVillager({ type: 'peasant', fall: 0, seed: 5, face: -1, state: 'idle', anim: 0, atk: 0, time: 0 }, 22, 62, .41);
-  g = document.getElementById('icon2').getContext('2d');
-  if(g.clearRect) g.clearRect(0, 0, 56, 64);
-  drawSwordsman({ type: 'sword', fall: 0, seed: 5, face: -1, state: 'idle', anim: 0, atk: 0, time: 0 }, 26, 62, .37);
-  g = document.getElementById('icon3').getContext('2d');
-  if(g.clearRect) g.clearRect(0, 0, 56, 64);
-  drawSlinger({ type: 'slinger', fall: 0, seed: 5, face: -1, state: 'idle', anim: 0, atk: 0, time: 0 }, 28, 62, .38);
+function drawIcon(){ // face portraits for the unit cards
+  const main = g;
+  const portrait = (id, draw, type, x, y, scale) => {
+    g = document.getElementById(id).getContext('2d');
+    if(g.clearRect) g.clearRect(0, 0, 56, 56);
+    draw({ type, fall: 0, seed: 5, face: -1, state: 'idle', anim: 0, atk: 0, time: 0 }, x, y, scale);
+  };
+  portrait('icon', drawVillager, 'peasant', 23, 138, .86);
+  portrait('icon3', drawSlinger, 'slinger', 21, 141, .86);
+  portrait('icon2', drawSwordsman, 'sword', 28, 148, .82);
+  portrait('icon4', drawArcher, 'archer', 25, 138, .86);
   g = main;
 }
 drawIcon();
 const hire2 = document.getElementById('hire2'), hire3 = document.getElementById('hire3');
+document.getElementById('hire4').addEventListener('click', () => hire('archer'));
 
 function hire(type){
   const cost = STATS[type].cost;
-  if(result || cool > 0 || gold < cost || living() >= LIMIT) return;
-  play('click'); gold -= cost; cool = COOLDOWN; hireButton.disabled = hire2.disabled = hire3.disabled = true;
+  if(result || cools[type] > 0 || gold < cost || living() >= LIMIT) return;
+  play('click'); gold -= cost; cools[type] = STATS[type].load; showCooldown();
   let slot = 0;
-  while(peasants.some(m => m.state !== 'die' && m.slot === slot && (m.type === 'slinger') === (type === 'slinger'))) slot++;
-  peasants.push({ type, spear: mode === 'campaign' && tech.includes('spear'), armor: mode === 'campaign' && tech.includes('armor'), slot, x: gate() - 50 * unit(), lane: Math.floor(Math.random() * 5), face: -1,
+  while(peasants.some(m => m.state !== 'die' && m.slot === slot && !!m.st.range === !!STATS[type].range)) slot++;
+  peasants.push({ type, spear: done.has('spear'), armor: done.has('armor'), st: unitStats(type), slot, x: gate() - 50 * unit(), lane: Math.floor(Math.random() * 5), face: -1,
     state: 'walk', time: 0, anim: 0, atk: 0, hp: STATS[type].health, seed: Math.random() * 100 });
 }
 hireButton.addEventListener('click', () => hire('peasant'));
@@ -1149,7 +1257,7 @@ function defend(m, dt, open_, claim){
   const u = unit(), home = post(m);
   const near = zombies.filter(z => z.x - home.x < 90 * u && home.x - z.x < 140 * u && Math.abs(z.lane - home.lane) <= 1.1);
   const [z] = closest(m, near.filter(open_));
-  if(z && !m.retreat) claim(z), fight(m, z, dt, STATS[m.type], STATS[z.type], STATS[m.type].reach);
+  if(z && !m.retreat) claim(z), fight(m, z, dt, m.st, STATS[z.type], m.st.reach);
   else goHome(m, home, dt);
 }
 
@@ -1212,7 +1320,7 @@ function drawArrows(){
 
 let stones = [];
 function slinger(m, dt){
-  const u = unit(), st = STATS.slinger, k = depthScale(m.lane);
+  const u = unit(), st = m.st, k = depthScale(m.lane);
   const field = zombies.filter(z => z.state !== 'die' && z.x < world() - 20 * u);
   const [z] = closest(m, field);
   if(m.retreat) return goHome(m, { x: gate() + 15 * u, lane: LANES[m.slot % 5] }, dt);
@@ -1221,7 +1329,7 @@ function slinger(m, dt){
     const step = dt * (m.rate || (m.rate = .9 + Math.random() * .2)), release = st.period * IMPACT;
     m.atk += step;
     if(m.atk >= release && m.atk - step < release){
-      stones.push({ x0: m.x, y0: laneY(m.lane) - 100 * u * k, target: z, t: 0, x: m.x, y: laneY(m.lane) - 100 * u * k, damage: st.attack, miss: (m.shots = (m.shots || 0) + 1) % missEvery === 0 });
+      stones.push({ x0: m.x, y0: laneY(m.lane) - 100 * u * k, target: z, t: 0, x: m.x, y: laneY(m.lane) - 100 * u * k, damage: st.attack, miss: (m.shots = (m.shots || 0) + 1) % st.missEvery === 0, arrow: m.type === 'archer' });
       play('whoosh', .1);
     }
     if(m.atk >= st.period) m.atk = 0;
@@ -1229,7 +1337,7 @@ function slinger(m, dt){
   }
   // nothing in range: stay behind the infantry
   if(defending) return goHome(m, { x: gate() + 15 * u, lane: LANES[m.slot % 5] }, dt);
-  const front = peasants.filter(o => o.type !== 'slinger' && o.state !== 'die');
+  const front = peasants.filter(o => !o.st.range && o.state !== 'die');
   let goal = front.length ? Math.max(...front.map(o => o.x)) - 80 * u : z ? z.x - st.range * .9 * u : m.x;
   if(z) goal = Math.min(goal, z.x - st.range * .6 * u);
   m.atk = 0; m.face = -1; m.state = 'idle';
@@ -1252,14 +1360,15 @@ function updateStones(dt){
   stones = stones.filter(b => b.t < 1);
 }
 
+// shade drains off each card while it loads
 function showCooldown(){
-  const done = Math.round((1 - Math.max(0, cool) / COOLDOWN) * 360);
-  for(const [n, id] of [[1, 'hire'], [2, 'hire2'], [3, 'hire3']]){
-    const ring = document.getElementById('cd' + n);
-    ring.hidden = cool <= 0;
-    ring.textContent = cool > 0 ? Math.ceil(cool) : '';
-    ring.style.background = `radial-gradient(circle, #1a0f0ecc 58%, transparent 60%), conic-gradient(#ffd46a ${done}deg, #0009 0)`;
-    document.getElementById(id).setAttribute('data-cool', cool > 0 ? '1' : '0');
+  for(const [n, id, type] of [[1, 'hire', 'peasant'], [2, 'hire2', 'sword'], [3, 'hire3', 'slinger'], [4, 'hire4', 'archer']]){
+    const left = cools[type], shade = document.getElementById('cd' + n), button = document.getElementById(id);
+    shade.hidden = left <= 0;
+    shade.style.height = left / STATS[type].load * 100 + '%';
+    button.disabled = left > 0 || gold < STATS[type].cost || living() >= LIMIT;
+    button.setAttribute('data-cool', left > 0 ? '1' : '0');
+    button.setAttribute('data-left', left > 0 ? Math.ceil(left) : '');
   }
 }
 function update(dt){
@@ -1267,7 +1376,8 @@ function update(dt){
   updateArrows(dt);
   updateStones(dt);
   const u = unit();
-  spawnIn -= dt; cool -= dt;
+  spawnIn -= dt;
+  for(const type in cools) cools[type] = Math.max(0, cools[type] - dt);
   for(const o of [...zombies, ...peasants]) if(o.hurt > 0) o.hurt -= dt;
   for(const b of blood){
     b.life -= dt;
@@ -1275,9 +1385,6 @@ function update(dt){
   }
   blood = blood.filter(b => b.life > 0);
   gold += INCOME * dt;
-  hireButton.disabled = cool > 0 || gold < STATS.peasant.cost || living() >= LIMIT;
-  hire3.disabled = cool > 0 || gold < STATS.slinger.cost || living() >= LIMIT;
-  hire2.disabled = cool > 0 || gold < STATS.sword.cost || living() >= LIMIT;
   document.getElementById('units').textContent = 'Units ' + living() + '/' + LIMIT;
   document.getElementById('gold').textContent = 'Gold ' + Math.floor(gold);
   if(spawnIn <= 0 && spawned < TOTAL){ spawn(); spawned++; spawnIn = region.every; }
@@ -1293,11 +1400,11 @@ function update(dt){
     if(m.freeze > 0){ m.freeze -= dt; continue; }
     m.time += dt; m.anim += dt;
     if(m.state === 'die') continue;
-    if(m.type === 'slinger'){ slinger(m, dt); continue; }
+    if(m.st.range){ slinger(m, dt); continue; }
     if(defending){ defend(m, dt, open_, claim); continue; }
     const field = zombies.filter(z => z.state !== 'die' && z.x < world() - 20 * u);
     const [z] = closest(m, field.filter(open_));
-    if(z){ claim(z); fight(m, z, dt, STATS[m.type], STATS[z.type], STATS[m.type].reach); continue; }
+    if(z){ claim(z); fight(m, z, dt, m.st, STATS[z.type], m.st.reach); continue; }
     const [busy] = closest(m, field); // everyone is taken: wait just behind the fight
     m.atk = 0; m.state = 'idle'; m.face = -1;
     if(busy && Math.abs(m.x - (busy.x - 90 * u)) > 4 * u){
@@ -1315,7 +1422,7 @@ function update(dt){
     const [m, d] = closest(z, peasants);
     if(m && d < 320 * u){ // sees a human
       const n = crowd.get(m) || 0; crowd.set(m, n + 1);
-      if(n < 3) fight(z, m, dt, STATS[z.type], STATS[m.type], 23 + n * 8);
+      if(n < 3) fight(z, m, dt, STATS[z.type], m.st, 23 + n * 8);
       else {
         const goal = m.x + (z.x < m.x ? -1 : 1) * 85 * u;
         z.face = m.x < z.x ? 1 : -1;
@@ -1420,11 +1527,14 @@ function drawBattle(t){
   dot(-48, -45, 4, 4, '#b6e35a'); dot(-24, -45, 4, 4, '#b6e35a');
   g.restore();
   [...zombies, ...peasants].sort((a, b) => a.lane - b.lane).forEach(o => {
-    if(peasants.includes(o)) drawPeasant(o, o.x, laneY(o.lane), u * (o.type === 'sword' ? .66 : .65) * depthScale(o.lane));
+    if(peasants.includes(o)) drawPeasant(o, o.x, laneY(o.lane), u * (o.type === 'sword' ? .66 : o.type === 'archer' ? .68 : .65) * depthScale(o.lane));
     else drawZombie(o);
   });
   drawArrows();
-  for(const b of stones){ dot(b.x, b.y, 4 * u, 3.6 * u, '#4a4d52'); dot(b.x - u, b.y - u, 1.8 * u, 1.6 * u, '#b9bdc2'); }
+  for(const b of stones) if(b.arrow){
+    const d = Math.sign(b.x - b.x0) || 1; line([[b.x - d * 24 * u, b.y], [b.x, b.y]], '#2e1d10', 2);
+    if(done.has('fire')) dot(b.x, b.y, 4 * u, 4 * u, '#ff9b2a');
+  } else { dot(b.x, b.y, 4 * u, 3.6 * u, '#4a4d52'); dot(b.x - u, b.y - u, 1.8 * u, 1.6 * u, '#b9bdc2'); }
   for(const b of blood){ g.globalAlpha = Math.min(1, b.life); dot(b.x, b.y, b.r, b.r * (b.col || b.y < b.floor ? 1 : .4), b.col || '#5e100c'); }
   g.globalAlpha = 1;
   g.restore();
@@ -1433,7 +1543,7 @@ function drawBattle(t){
 const stage = document.getElementById('stage');
 stage.style.touchAction = 'none'; stage.style.cursor = 'grab'; stage.style.userSelect = 'none';
 stage.addEventListener('pointerdown', e => {
-  if(e.target.closest('button') || drag) return;
+  if(e.target.closest('button, #deck, #research') || drag) return;
   drag = { id: e.pointerId, x: e.clientX, cam: camX, moved: false };
   stage.setPointerCapture(e.pointerId);
 });
@@ -1458,9 +1568,10 @@ addEventListener('resize', resize);
 resize();
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 requestAnimationFrame(function loop(t){
-  const dt = Math.max(0, Math.min(.05, (t - last) / 1000)); last = t; frameDt = dt;
+  const dt = Math.max(0, Math.min(.05, (t - last) / 1000)); last = t;
+  const pace = playing ? dt * speed : dt; frameDt = paused ? 0 : pace;
   soundTick(dt);
-  if(playing){ if(!sideways.matches && !result) update(dt); drawBattle(t); } else draw(still ? 0 : t);
+  if(playing){ if(!sideways.matches && !result && !paused) update(pace); drawBattle(t); } else draw(still ? 0 : t);
   requestAnimationFrame(loop);
 });
 </script>
